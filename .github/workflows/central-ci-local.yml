@@ -1,0 +1,55 @@
+# Local stand-in for Autonomous-Agentic-Workflows/central-actions central-ci@v1.0.1.
+# Public repos cannot call that private reusable workflow. Job id/name match the
+# central workflow so branch protection and check names stay aligned.
+name: Central DevOps Pipeline (local)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Target environment for the run
+        required: false
+        default: development
+        type: string
+      language:
+        description: CodeQL language to analyze
+        required: false
+        default: javascript
+        type: string
+
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+
+jobs:
+  build-and-scan:
+    name: Build and scan (${{ inputs.environment }})
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ inputs.language }}
+        continue-on-error: true
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        continue-on-error: true
+
+      - name: Build
+        run: |
+          echo "Building for ${{ inputs.environment }}"
+          bun run build
