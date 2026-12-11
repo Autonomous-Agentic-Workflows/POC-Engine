@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   call-central-devops:
-    timeout-minutes: 20
     uses: ./.github/workflows/central-ci-local.yml
     with:
       environment: production
