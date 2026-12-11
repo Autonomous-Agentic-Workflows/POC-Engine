@@ -7,11 +7,13 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+concurrency:
+  group: app-pipeline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   security-events: write
-  id-token: write
-  actions: read
 
 jobs:
   call-central-devops:
@@ -19,4 +21,3 @@ jobs:
     with:
       environment: production
       language: javascript
-    secrets: inherit
