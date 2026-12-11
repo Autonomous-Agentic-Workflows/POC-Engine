@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: app-pipeline-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   call-central-devops:
+    timeout-minutes: 20
     uses: ./.github/workflows/central-ci-local.yml
     with:
       environment: production
